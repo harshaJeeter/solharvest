@@ -26,6 +26,16 @@ async def create_task(
     hours = task_data.timeout_minutes / 60.0
     estimated_cost = hours * settings.TASK_PRICE_PER_HOUR_SOL
 
+    # Check if user has sufficient balance
+    if current_user.wallet_balance_sol < estimated_cost:
+        raise HTTPException(
+            status_code=status.HTTP_402_PAYMENT_REQUIRED,
+            detail="Insufficient balance to cover estimated task cost",
+        )
+
+    # Deduct estimated cost as escrow hold
+    current_user.wallet_balance_sol -= estimated_cost
+
     task = Task(
         creator_id=current_user.id,
         title=task_data.title,

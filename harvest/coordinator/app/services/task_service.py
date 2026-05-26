@@ -50,7 +50,10 @@ async def find_best_node(
     db: AsyncSession, resource_requirements: Optional[dict] = None
 ) -> Optional[Node]:
     """Find the best available node based on resources, reliability, and price."""
-    query = select(Node).where(Node.status == "online")
+    query = select(Node).where(
+        Node.status == "online",
+        Node.current_tasks < Node.max_concurrent_tasks,
+    )
 
     if resource_requirements:
         min_cpu = resource_requirements.get("cpu_cores", 0)
@@ -78,6 +81,13 @@ async def dispatch_task(
     task.assigned_node_id = node_id
     task.status = "running"
     task.started_at = datetime.now(timezone.utc)
+
+    # Increment node's current task count
+    node_result = await db.execute(select(Node).where(Node.id == node_id))
+    node = node_result.scalar_one_or_none()
+    if node:
+        node.current_tasks += 1
+
     await db.commit()
     await db.refresh(task)
 
@@ -129,6 +139,7 @@ async def complete_task(
         node = node_result.scalar_one_or_none()
         if node:
             node.total_jobs_completed += 1
+            node.current_tasks = max(0, node.current_tasks - 1)
 
     # Update user stats
     if exit_code == 0:

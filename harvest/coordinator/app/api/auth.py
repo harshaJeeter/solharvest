@@ -1,5 +1,6 @@
 """Authentication API endpoints."""
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -23,6 +24,10 @@ from app.services.auth_service import (
 from app.utils.rate_limit import limiter
 
 router = APIRouter(tags=["auth"])
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
@@ -82,9 +87,9 @@ async def login(request: Request, user_data: UserLogin, db: AsyncSession = Depen
 
 
 @router.post("/refresh", response_model=TokenResponse)
-async def refresh_token(refresh_token: str, db: AsyncSession = Depends(get_db)):
+async def refresh_token(body: RefreshTokenRequest, db: AsyncSession = Depends(get_db)):
     """Validate refresh token and return a new access token."""
-    payload = decode_token(refresh_token)
+    payload = decode_token(body.refresh_token)
     if payload is None or payload.get("type") != "refresh":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

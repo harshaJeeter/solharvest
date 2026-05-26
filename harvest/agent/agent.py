@@ -43,6 +43,7 @@ class HarvestAgent:
             url=self.config.coordinator_url,
             token=self.config.auth_token,
             on_message=self._handle_message,
+            on_connect=self._on_connected,
         )
 
         # Set up signal handlers
@@ -53,17 +54,26 @@ class HarvestAgent:
             )
 
         try:
-            await self.ws_client.connect()
-            await self._register_node()
-            self._heartbeat_task = asyncio.create_task(
-                self._heartbeat_loop()
-            )
-            await self.ws_client.listen()
+            await self.ws_client.run_forever()
         except Exception as e:
             logger.error("Agent error: %s", e)
         finally:
             if self._running:
                 await self.shutdown()
+
+    async def _on_connected(self) -> None:
+        """Callback fired after each successful WebSocket connection."""
+        await self._register_node()
+        # Cancel any existing heartbeat task before starting a new one
+        if self._heartbeat_task:
+            self._heartbeat_task.cancel()
+            try:
+                await self._heartbeat_task
+            except asyncio.CancelledError:
+                pass
+        self._heartbeat_task = asyncio.create_task(
+            self._heartbeat_loop()
+        )
 
     async def _register_node(self) -> None:
         """Send node registration to coordinator."""

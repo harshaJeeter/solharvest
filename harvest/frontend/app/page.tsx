@@ -7,6 +7,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Footer } from "@/components/layout/footer";
+import { LiveStats } from "@/components/dashboard/live-stats";
 import { Sun, Cpu, Box, FlaskConical, Layers, ArrowRight } from "lucide-react";
 
 const features = [
@@ -138,20 +139,7 @@ export default function LandingPage() {
 
         {/* Stats Section */}
         <section className="container py-16 border-t">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
-            <div>
-              <div className="text-4xl font-bold text-primary">1,200+</div>
-              <p className="text-muted-foreground mt-1">Total Nodes</p>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-primary">50,000+</div>
-              <p className="text-muted-foreground mt-1">Tasks Completed</p>
-            </div>
-            <div>
-              <div className="text-4xl font-bold text-primary">25,000+</div>
-              <p className="text-muted-foreground mt-1">SOL Distributed</p>
-            </div>
-          </div>
+          <LiveStats />
         </section>
 
         {/* Pricing Section */}

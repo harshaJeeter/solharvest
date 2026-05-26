@@ -42,6 +42,8 @@ class Node(Base):
     uptime_seconds: Mapped[int] = mapped_column(Integer, default=0)
     total_jobs_completed: Mapped[int] = mapped_column(Integer, default=0)
     reliability_score: Mapped[float] = mapped_column(Float, default=1.0)
+    current_tasks: Mapped[int] = mapped_column(Integer, default=0)
+    max_concurrent_tasks: Mapped[int] = mapped_column(Integer, default=2)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

@@ -18,10 +18,12 @@ class HarvestWSClient:
         url: str,
         token: str,
         on_message: Optional[Callable[[Dict[str, Any]], Any]] = None,
+        on_connect: Optional[Callable[[], Any]] = None,
     ):
         self._url = url
         self._token = token
         self._on_message = on_message
+        self._on_connect = on_connect
         self._ws: Optional[websockets.WebSocketClientProtocol] = None
         self._connected = False
         self._reconnect_delay = 1
@@ -34,13 +36,22 @@ class HarvestWSClient:
         return self._connected
 
     async def connect(self) -> None:
-        """Establish WebSocket connection with token as query param."""
-        url = f"{self._url}?token={self._token}"
+        """Establish WebSocket connection and authenticate via first message."""
         try:
-            self._ws = await websockets.connect(url)
+            self._ws = await websockets.connect(self._url)
+            # Send auth token as first message instead of query param
+            await self._ws.send(json.dumps({
+                "type": "auth",
+                "data": {"token": self._token},
+            }))
             self._connected = True
             self._reconnect_delay = 1
             logger.info("Connected to coordinator at %s", self._url)
+            # Invoke on_connect callback if set
+            if self._on_connect:
+                result = self._on_connect()
+                if asyncio.iscoroutine(result):
+                    await result
         except Exception as e:
             self._connected = False
             logger.error("Failed to connect: %s", e)

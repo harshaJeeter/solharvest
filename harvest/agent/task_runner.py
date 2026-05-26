@@ -1,5 +1,6 @@
 """Docker-based task execution for the provider node agent."""
 import logging
+import threading
 import time
 from typing import Any, Dict, Optional
 
@@ -11,6 +12,7 @@ class TaskRunner:
 
     def __init__(self, docker_client=None):
         self._client = docker_client
+        self._lock = threading.Lock()
         self._active_containers: Dict[str, Any] = {}
 
         if self._client is None:
@@ -81,7 +83,8 @@ class TaskRunner:
 
             # Create and start container
             container = self._client.containers.run(**container_kwargs)
-            self._active_containers[str(task_id)] = container
+            with self._lock:
+                self._active_containers[str(task_id)] = container
 
             # Wait for completion with timeout
             timeout_seconds = timeout_minutes * 60
@@ -100,7 +103,8 @@ class TaskRunner:
             except Exception:
                 pass
 
-            self._active_containers.pop(str(task_id), None)
+            with self._lock:
+                self._active_containers.pop(str(task_id), None)
 
             return {
                 "exit_code": exit_code,
@@ -124,7 +128,8 @@ class TaskRunner:
                 except Exception:
                     pass
 
-            self._active_containers.pop(str(task_id), None)
+            with self._lock:
+                self._active_containers.pop(str(task_id), None)
             return {
                 "exit_code": -1,
                 "output": "",
@@ -134,12 +139,14 @@ class TaskRunner:
 
     def cancel_task(self, task_id: str) -> bool:
         """Stop a running container for the given task."""
-        container = self._active_containers.get(task_id)
+        with self._lock:
+            container = self._active_containers.get(task_id)
         if container:
             try:
                 container.stop(timeout=10)
                 container.remove(force=True)
-                self._active_containers.pop(task_id, None)
+                with self._lock:
+                    self._active_containers.pop(task_id, None)
                 logger.info("Cancelled task: %s", task_id)
                 return True
             except Exception as e:

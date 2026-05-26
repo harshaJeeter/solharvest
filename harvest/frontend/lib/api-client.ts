@@ -80,7 +80,7 @@ export interface StatsResponse {
 }
 
 const baseURL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+  process.env.NEXT_PUBLIC_API_URL || "/api/v1";
 
 function createApiClient(): AxiosInstance {
   const instance = axios.create({

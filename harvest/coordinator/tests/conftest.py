@@ -64,6 +64,7 @@ async def test_user(db_session: AsyncSession) -> Tuple[User, str]:
         username="testuser",
         hashed_password=hash_password("testpassword123"),
         is_active=True,
+        wallet_balance_sol=100.0,
     )
     db_session.add(user)
     await db_session.commit()
