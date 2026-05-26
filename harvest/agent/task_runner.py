@@ -50,13 +50,14 @@ class TaskRunner:
         gpu_enabled = resources.get("gpu", False)
 
         start_time = time.time()
+        container = None
 
         try:
             # Pull image
             logger.info("Pulling image: %s", docker_image)
             self._client.images.pull(docker_image)
 
-            # Container configuration
+            # Container configuration with security hardening
             container_kwargs = {
                 "image": docker_image,
                 "command": command,
@@ -65,6 +66,10 @@ class TaskRunner:
                 "cpu_quota": cpu_cores * 100000,
                 "mem_limit": f"{memory_mb}m",
                 "network_mode": "none",
+                "read_only": True,
+                "cap_drop": ["ALL"],
+                "user": "nobody",
+                "security_opt": ["no-new-privileges"],
                 "labels": {"harvest.task_id": str(task_id)},
             }
 
@@ -106,6 +111,18 @@ class TaskRunner:
         except Exception as e:
             duration = time.time() - start_time
             logger.error("Task execution failed: %s", e)
+
+            # Kill the container on timeout or any failure
+            if container is not None:
+                try:
+                    container.stop(timeout=5)
+                except Exception:
+                    pass
+                try:
+                    container.remove(force=True)
+                except Exception:
+                    pass
+
             self._active_containers.pop(str(task_id), None)
             return {
                 "exit_code": -1,

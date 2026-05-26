@@ -1,4 +1,5 @@
 """WebSocket message handlers and dispatch."""
+import logging
 import uuid
 from typing import Optional
 
@@ -6,6 +7,8 @@ from fastapi import WebSocket
 
 from app.websocket.manager import ws_manager
 from app.websocket.types import WSMessageType
+
+logger = logging.getLogger(__name__)
 
 
 async def dispatch_message(
@@ -58,8 +61,36 @@ async def handle_task_complete(
     node_id: uuid.UUID, data: dict, websocket: WebSocket
 ) -> None:
     """Handle task completion notification from a node."""
-    # Task completion logic is handled by task_service
-    pass
+    from app.database import async_session
+    from app.services.task_service import complete_task
+
+    task_id_str = data.get("task_id")
+    if not task_id_str:
+        logger.warning("task_complete message missing task_id from node %s", node_id)
+        return
+
+    try:
+        task_uuid = uuid.UUID(task_id_str)
+    except (ValueError, TypeError):
+        logger.warning("task_complete message has invalid task_id: %s", task_id_str)
+        return
+
+    output = data.get("output", "")
+    error_log = data.get("error_log", "")
+    exit_code = data.get("exit_code", 0)
+
+    try:
+        async with async_session() as db:
+            await complete_task(
+                db=db,
+                task_id=task_uuid,
+                output=output,
+                error_log=error_log,
+                exit_code=exit_code,
+            )
+        logger.info("Task %s completed with exit_code=%d", task_id_str, exit_code)
+    except Exception as e:
+        logger.error("Failed to complete task %s: %s", task_id_str, e)
 
 
 async def handle_task_log(

@@ -5,13 +5,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_fastapi_instrumentator import Instrumentator
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 
 from app.api.router import router
 from app.config import settings
 from app.database import Base, engine
+from app.utils.rate_limit import limiter
 from app.websocket.auth_ws import authenticate_websocket
 from app.websocket.handlers import dispatch_message
 from app.websocket.manager import ws_manager
@@ -20,6 +20,13 @@ from app.websocket.manager import ws_manager
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan: startup and shutdown events."""
+    # Reject insecure JWT secret in non-debug mode
+    if not settings.DEBUG and settings.JWT_SECRET == "dev-secret-change-me":
+        raise RuntimeError(
+            "JWT_SECRET must be changed from the default value in production. "
+            "Set a secure JWT_SECRET environment variable or set DEBUG=true for development."
+        )
+
     # Startup
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -32,9 +39,6 @@ async def lifespan(app: FastAPI):
     await ws_manager.shutdown()
     await engine.dispose()
 
-
-# Rate limiter
-limiter = Limiter(key_func=get_remote_address)
 
 app = FastAPI(
     title=settings.APP_NAME,

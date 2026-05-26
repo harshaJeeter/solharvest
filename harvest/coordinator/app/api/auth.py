@@ -1,5 +1,5 @@
 """Authentication API endpoints."""
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,12 +20,14 @@ from app.services.auth_service import (
     hash_password,
     verify_password,
 )
+from app.utils.rate_limit import limiter
 
 router = APIRouter(tags=["auth"])
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
+@limiter.limit("3/minute")
+async def register(request: Request, user_data: UserCreate, db: AsyncSession = Depends(get_db)):
     """Register a new user and return tokens."""
     # Check email uniqueness
     result = await db.execute(select(User).where(User.email == user_data.email))
@@ -61,7 +63,8 @@ async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(user_data: UserLogin, db: AsyncSession = Depends(get_db)):
+@limiter.limit("5/minute")
+async def login(request: Request, user_data: UserLogin, db: AsyncSession = Depends(get_db)):
     """Login with email and password, return tokens."""
     result = await db.execute(select(User).where(User.email == user_data.email))
     user = result.scalar_one_or_none()

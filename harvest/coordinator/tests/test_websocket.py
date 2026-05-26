@@ -3,6 +3,7 @@ import os
 
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite://")
 os.environ.setdefault("JWT_SECRET", "test-secret-key")
+os.environ.setdefault("DEBUG", "true")
 
 from starlette.testclient import TestClient
 

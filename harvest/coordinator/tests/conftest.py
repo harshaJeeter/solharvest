@@ -5,6 +5,7 @@ import os
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite://"
 os.environ["JWT_SECRET"] = "test-secret-key"
 os.environ["REDIS_URL"] = "redis://localhost:6379/0"
+os.environ["DEBUG"] = "true"
 
 import uuid
 from typing import AsyncGenerator, Tuple
