@@ -1,0 +1,38 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Create the project skeleton with all configuration files, Docker Compose setup, Makefile, environment files, Nginx config, deployment scripts, and the coordinator's core infrastructure (config, database, models, main.py, Alembic setup).",
+  "status": "in_progress",
+  "steps": [
+    "Create harvest/ root directory structure with all subdirectories as specified in the file structure",
+    "Create harvest/.env.example with all configuration variables (DATABASE_URL, REDIS_URL, JWT_SECRET, SOLANA_RPC_URL, PLATFORM_WALLET_SECRET, PLATFORM_FEE_PERCENT, MIN_PAYOUT_SOL, etc.)",
+    "Create harvest/Makefile with dev commands: start, stop, logs, migrate, test, seed, build, clean",
+    "Create harvest/docker-compose.yml with services: db (PostgreSQL 16), redis (Redis 7), coordinator (FastAPI), frontend (Next.js), nginx (reverse proxy with SSL)",
+    "Create harvest/docker-compose.dev.yml for development (no SSL, exposed ports, volume mounts)",
+    "Create harvest/nginx/Dockerfile and harvest/nginx/nginx.conf with HTTP->HTTPS redirect, API proxy (/api -> coordinator:8000), WebSocket proxy (/ws -> coordinator:8000), frontend proxy (/ -> frontend:3000), metrics endpoint",
+    "Create harvest/scripts/deploy.sh (production deployment script), harvest/scripts/seed_admin.py (create admin user), harvest/scripts/backup.sh (DB backup)",
+    "Create harvest/coordinator/Dockerfile (Python 3.11-slim, install deps, run uvicorn)",
+    "Create harvest/coordinator/requirements.txt with all specified dependencies",
+    "Create harvest/coordinator/app/__init__.py, harvest/coordinator/app/config.py (Pydantic Settings with all env vars as specified)",
+    "Create harvest/coordinator/app/database.py (SQLAlchemy async engine, session maker, Base, get_db dependency)",
+    "Create harvest/coordinator/app/models/__init__.py, user.py, node.py, task.py, transaction.py, rating.py - all 5 models with all columns, relationships, and indexes as specified",
+    "Create harvest/coordinator/app/main.py with FastAPI app, lifespan (create tables, start WS cleanup), CORS middleware, rate limiting (slowapi), Prometheus instrumentation, router inclusion",
+    "Create harvest/coordinator/alembic.ini and harvest/coordinator/alembic/ directory with env.py configured for async SQLAlchemy and an initial migration",
+    "Create harvest/README.md with full project documentation covering architecture, setup, API reference, and deployment"
+  ],
+  "acceptance_criteria": [
+    "All directories and files exist as specified in the file structure",
+    "harvest/coordinator/requirements.txt installs without errors (pip install -r requirements.txt)",
+    "Python imports in coordinator/app/ resolve correctly (python -c 'from app.config import settings; from app.database import Base; from app.models import *')",
+    "docker-compose.yml is valid YAML and defines all required services",
+    "Makefile contains all specified targets"
+  ],
+  "verification": [
+    "cd /projects/sandbox/solharvest/harvest/coordinator && pip install -r requirements.txt",
+    "cd /projects/sandbox/solharvest/harvest/coordinator && python -c 'from app.config import settings; from app.database import Base, engine'",
+    "cd /projects/sandbox/solharvest/harvest/coordinator && python -c 'from app.models.user import User; from app.models.node import Node; from app.models.task import Task; from app.models.transaction import Transaction; from app.models.rating import Rating'",
+    "cd /projects/sandbox/solharvest/harvest && docker compose config --quiet"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
