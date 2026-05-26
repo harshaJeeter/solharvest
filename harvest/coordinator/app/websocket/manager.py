@@ -81,13 +81,21 @@ class WebSocketManager:
         return len(self._active_connections)
 
     async def shutdown(self) -> None:
-        """Cancel the cleanup task on shutdown."""
+        """Cancel the cleanup task and close all connections on shutdown."""
         if self._cleanup_task:
             self._cleanup_task.cancel()
             try:
                 await self._cleanup_task
             except asyncio.CancelledError:
                 pass
+
+        # Close all active connections
+        for node_id, websocket in list(self._active_connections.items()):
+            try:
+                await websocket.close(code=1001, reason="Server shutting down")
+            except Exception:
+                pass
+        self._active_connections.clear()
 
 
 ws_manager = WebSocketManager()

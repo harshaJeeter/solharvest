@@ -1,7 +1,9 @@
 """Seed the database with an admin user."""
 import asyncio
-import sys
 import os
+import secrets
+import string
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "coordinator"))
 
@@ -15,6 +17,13 @@ async def seed_admin():
     from passlib.context import CryptContext
 
     pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+    password = os.environ.get("ADMIN_PASSWORD")
+    if not password:
+        # Generate a secure random password
+        alphabet = string.ascii_letters + string.digits + string.punctuation
+        password = ''.join(secrets.choice(alphabet) for _ in range(16))
+        print(f"Generated admin password: {password}")
 
     async with async_session() as session:
         from sqlalchemy import select
@@ -30,7 +39,7 @@ async def seed_admin():
         admin = User(
             email="admin@solharvest.io",
             username="admin",
-            hashed_password=pwd_context.hash("admin123changeme"),
+            hashed_password=pwd_context.hash(password),
             is_active=True,
             is_admin=True,
         )

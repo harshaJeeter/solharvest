@@ -1,4 +1,6 @@
-"""WebSocket authentication via token query parameter."""
+"""WebSocket authentication via token query parameter or first message."""
+import asyncio
+import json
 import uuid
 from typing import Optional
 
@@ -12,11 +14,22 @@ from app.services.auth_service import decode_token
 
 
 async def authenticate_websocket(websocket: WebSocket) -> Optional[User]:
-    """Authenticate a WebSocket connection via token query parameter.
+    """Authenticate a WebSocket connection via token query parameter or first message.
 
     Returns the authenticated user or None if authentication fails.
     """
     token = websocket.query_params.get("token")
+
+    # If no token in query params, wait for auth message
+    if not token:
+        try:
+            raw = await asyncio.wait_for(websocket.receive_text(), timeout=10.0)
+            data = json.loads(raw)
+            if data.get("type") == "auth":
+                token = data.get("data", {}).get("token")
+        except (asyncio.TimeoutError, json.JSONDecodeError, Exception):
+            return None
+
     if not token:
         return None
 

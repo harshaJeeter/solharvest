@@ -136,7 +136,7 @@ async def test_refresh_token(client: AsyncClient):
     # Use refresh token
     response = await client.post(
         "/api/v1/auth/refresh",
-        params={"refresh_token": refresh_token},
+        json={"refresh_token": refresh_token},
     )
     assert response.status_code == 200
     data = response.json()

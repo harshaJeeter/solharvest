@@ -12,18 +12,20 @@ export function Footer() {
           </p>
         </div>
         <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-          <Link href="/docs" className="hover:text-foreground transition-colors">
+          <Link href="#" className="hover:text-foreground transition-colors" title="Coming soon">
             Docs
           </Link>
           <Link
-            href="/privacy"
+            href="#"
             className="hover:text-foreground transition-colors"
+            title="Coming soon"
           >
             Privacy
           </Link>
           <Link
-            href="/terms"
+            href="#"
             className="hover:text-foreground transition-colors"
+            title="Coming soon"
           >
             Terms
           </Link>
