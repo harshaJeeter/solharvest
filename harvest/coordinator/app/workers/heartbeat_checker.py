@@ -50,5 +50,5 @@ async def heartbeat_checker_loop() -> None:
         try:
             await check_heartbeats()
         except Exception:
-            pass
+            logger.exception("heartbeat check failed")
         await asyncio.sleep(30)

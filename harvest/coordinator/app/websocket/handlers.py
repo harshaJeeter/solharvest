@@ -61,7 +61,10 @@ async def handle_task_complete(
     node_id: uuid.UUID, data: dict, websocket: WebSocket
 ) -> None:
     """Handle task completion notification from a node."""
+    from sqlalchemy import select
+
     from app.database import async_session
+    from app.models.task import Task
     from app.services.task_service import complete_task
 
     task_id_str = data.get("task_id")
@@ -81,6 +84,19 @@ async def handle_task_complete(
 
     try:
         async with async_session() as db:
+            # Verify the reporting node is assigned to this task
+            result = await db.execute(
+                select(Task).where(Task.id == task_uuid)
+            )
+            task = result.scalar_one_or_none()
+            if not task or task.assigned_node_id != node_id:
+                logger.warning(
+                    "Node %s tried to complete task %s not assigned to it",
+                    node_id,
+                    task_uuid,
+                )
+                return
+
             await complete_task(
                 db=db,
                 task_id=task_uuid,

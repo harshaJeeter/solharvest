@@ -26,6 +26,7 @@ class Settings(BaseSettings):
 
     # Solana
     SOLANA_RPC_URL: str = "https://api.devnet.solana.com"
+    PLATFORM_WALLET_ADDRESS: str = ""
     PLATFORM_WALLET_SECRET: str = ""
     PLATFORM_FEE_PERCENT: float = 5.0
     MIN_PAYOUT_SOL: float = 0.01

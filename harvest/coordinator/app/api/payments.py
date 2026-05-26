@@ -141,8 +141,11 @@ async def _verify_solana_transaction(
                         lamports = info.get("lamports", 0)
                         destination = info.get("destination", "")
                         # Verify recipient matches platform wallet
-                        # and amount matches expected
-                        if lamports >= expected_lamports:
+                        # and amount matches expected exactly
+                        if (
+                            lamports == expected_lamports
+                            and destination == settings.PLATFORM_WALLET_ADDRESS
+                        ):
                             return True
 
             logger.warning(

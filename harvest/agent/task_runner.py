@@ -67,6 +67,7 @@ class TaskRunner:
                 "mem_limit": f"{memory_mb}m",
                 "network_mode": "none",
                 "read_only": True,
+                "tmpfs": {"/tmp": "", "/var/tmp": ""},
                 "cap_drop": ["ALL"],
                 "user": "nobody",
                 "security_opt": ["no-new-privileges"],
