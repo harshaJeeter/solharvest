@@ -1,0 +1,36 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Implement the coordinator test suite and the provider node agent (agent/, the software that runs on provider machines to connect to the coordinator, report hardware, execute tasks in Docker, and send heartbeats).",
+  "status": "completed",
+  "steps": [
+    "Create harvest/coordinator/tests/__init__.py and harvest/coordinator/tests/conftest.py with async test fixtures: in-memory SQLite async engine, test client (httpx.AsyncClient with ASGITransport), test user creation helper, auth token helper",
+    "Create harvest/coordinator/tests/test_auth.py with tests: register new user (201), register duplicate email (409), login with valid credentials (200 + tokens), login with invalid password (401), refresh token (200 + new access token), access protected endpoint without token (401)",
+    "Create harvest/coordinator/tests/test_nodes.py with tests: register node (201), list user nodes (200), list available nodes (200), update node settings",
+    "Create harvest/coordinator/tests/test_tasks.py with tests: create task (201), list tasks (200), get task by ID (200), cancel pending task (200), cannot cancel completed task",
+    "Create harvest/coordinator/tests/test_websocket.py with tests: WebSocket connection with valid token, WebSocket heartbeat message handling, WebSocket task completion message",
+    "Create harvest/agent/requirements.txt with: websockets==14.1, psutil==6.1.0, requests==2.32.3, docker==7.1.0, httpx==0.27.2, pydantic==2.9.2",
+    "Create harvest/agent/Dockerfile (Python 3.11-slim, install deps, mount Docker socket)",
+    "Create harvest/agent/config.py with agent configuration (coordinator URL, auth token, heartbeat interval, Docker settings)",
+    "Create harvest/agent/hardware.py with hardware detection: CPU info (cores, model via platform/psutil), RAM (total GB), disk (free GB), GPU detection (nvidia-smi subprocess), Docker availability check, benchmark runner (CPU benchmark using prime calculation)",
+    "Create harvest/agent/websocket_client.py with robust WebSocket client: connect with auth token, auto-reconnect with exponential backoff (1s->2s->4s->8s->max 60s), message send/receive, ping/pong handling, connection state tracking",
+    "Create harvest/agent/task_runner.py with Docker-based task execution: pull image, create container with resource limits (CPU, memory), network isolation (--network none), timeout handling, capture stdout/stderr, return exit code and output, GPU passthrough support (nvidia runtime)",
+    "Create harvest/agent/monitor.py with resource monitoring: current CPU usage %, RAM usage %, disk usage %, network I/O, uptime tracking",
+    "Create harvest/agent/benchmark.py with benchmark suite: CPU benchmark (multi-threaded prime sieve), memory bandwidth test, disk I/O test, optional GPU benchmark (if CUDA available)",
+    "Create harvest/agent/agent.py as main entry point: parse args, load config, detect hardware, connect to coordinator via WebSocket, register node, start heartbeat loop (every 30s), listen for task assignments, execute tasks via task_runner, report results, handle graceful shutdown (SIGTERM/SIGINT)",
+    "Create harvest/agent/utils.py with helper functions: logging setup, retry decorator, Docker cleanup"
+  ],
+  "acceptance_criteria": [
+    "All coordinator tests pass with pytest (using SQLite in-memory for isolation)",
+    "Agent modules are importable without errors",
+    "Agent hardware detection works on the current machine",
+    "Agent config loads from environment variables"
+  ],
+  "verification": [
+    "cd /projects/sandbox/solharvest/harvest/coordinator && pip install pytest pytest-asyncio httpx && python -m pytest tests/ -v",
+    "cd /projects/sandbox/solharvest/harvest/agent && pip install -r requirements.txt && python -c 'from hardware import detect_hardware; info = detect_hardware(); print(info)'",
+    "cd /projects/sandbox/solharvest/harvest/agent && python -c 'from config import AgentConfig; from monitor import get_system_stats; print(get_system_stats())'"
+  ],
+  "blocked_reason": null,
+  "findings": "Fixed UUID comparison bug in refresh token endpoint (auth.py line 92) where string user_id from JWT was compared directly to UUID column - fails on SQLite. WebSocket tests use Starlette sync TestClient (not async httpx) because WS auth looks up users via the app's own session. pytest-asyncio 0.23.8 with mode=auto works well. psutil already available in environment."
+}

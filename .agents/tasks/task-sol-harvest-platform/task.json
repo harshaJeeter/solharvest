@@ -1,0 +1,14 @@
+{
+  "task_id": "task-sol-harvest-platform",
+  "task_description": "Build a fully production-ready compute-sharing platform called SOL Harvest where Providers share idle CPU/GPU power and Consumers rent it for AI inference, rendering, batch jobs. Includes FastAPI coordinator, Node.js agent, Next.js frontend, PostgreSQL, Redis, Docker Compose deployment, Solana payment integration.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "All 22 coordinator tests pass (pytest). Frontend builds successfully (pnpm build, 12 routes). All Python imports resolve. Docker compose YAML validated (5 services). Agent hardware detection works. Two review passes completed with all critical issues addressed."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "project_type": "Full-stack compute-sharing platform (FastAPI + Next.js + PostgreSQL + Redis + Docker)",
+  "language": "Python (backend), TypeScript (frontend)",
+  "build_system": "Docker Compose for orchestration, pip for Python deps, pnpm for Node deps, Makefile for dev commands",
+  "test_framework": "pytest with async fixtures for backend, vitest/jest for frontend (if needed)",
+  "build_command": "docker compose -f harvest/docker-compose.yml build",
+  "test_command": "cd harvest/coordinator && python -m pytest tests/ -v",
+  "verification_instructions": "1. Run pytest for coordinator tests. 2. Verify docker-compose.yml is valid. 3. Check that all Python imports resolve. 4. Check that Next.js app builds.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "1. cd /projects/sandbox/solharvest/harvest/coordinator && pip install -r requirements.txt. 2. cd /projects/sandbox/solharvest/harvest/frontend && pnpm install.",
+  "environment_constraints": "OPEN_INTERNET - full access to install packages and pull images. Docker available. Python 3.9 (via system), Node.js v22. No running PostgreSQL or Redis daemon - tests must use mocks or SQLite for unit tests.",
+  "contribution_requirements": "Greenfield project - no existing contribution rules. Follow standard Python/TypeScript conventions.",
+  "key_patterns": "FastAPI with async SQLAlchemy, Pydantic schemas, JWT auth, WebSocket manager pattern, Next.js App Router with Shadcn UI components.",
+  "relevant_files": ["All files are new - see file structure in task description"],
+  "directory_structure": "harvest/ is the root: coordinator/ (FastAPI backend), agent/ (provider node agent), frontend/ (Next.js app), nginx/ (reverse proxy), scripts/ (deployment utilities)"
+}

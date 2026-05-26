@@ -1,0 +1,44 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Build the complete Next.js frontend with App Router, Tailwind CSS, Shadcn UI components, all pages (landing, auth, dashboard, nodes, tasks, billing, settings, admin), API client, WebSocket hook, and Solana wallet integration.",
+  "status": "completed",
+  "steps": [
+    "Initialize Next.js project in harvest/frontend/ with: package.json (next, react, react-dom, tailwindcss, @radix-ui/react-*, class-variance-authority, clsx, tailwind-merge, lucide-react, axios, zustand, @solana/web3.js), next.config.js, tailwind.config.ts, postcss.config.js, tsconfig.json, components.json (shadcn config)",
+    "Create harvest/frontend/Dockerfile (Node 22-alpine, pnpm install, next build, next start)",
+    "Create harvest/frontend/app/layout.tsx (root layout with Inter font, Tailwind globals, AuthProvider wrapper, ToastProvider)",
+    "Create harvest/frontend/app/globals.css with Tailwind directives and Shadcn CSS variables (dark theme support)",
+    "Create harvest/frontend/lib/utils.ts with cn() helper (clsx + tailwind-merge)",
+    "Create harvest/frontend/lib/api-client.ts with typed Axios wrapper: base URL config, auth token interceptor (attach Bearer token from localStorage), response interceptor (handle 401 -> redirect to login), typed methods for all API endpoints (auth, nodes, tasks, wallet, admin, stats)",
+    "Create harvest/frontend/lib/auth.ts with auth context/store (zustand): login, register, logout, refresh token, user state, isAuthenticated computed",
+    "Create harvest/frontend/lib/websocket.ts with useWebSocket hook: connect with token, auto-reconnect, message handlers map, connection state (connecting/connected/disconnected), send method, cleanup on unmount",
+    "Create harvest/frontend/lib/solana-wallet.ts with Solana wallet integration utilities: connect wallet (Phantom/Solflare), get balance, send SOL transaction, verify transaction",
+    "Create harvest/frontend/components/ui/ directory with Shadcn-style components: button.tsx, card.tsx, input.tsx, label.tsx, badge.tsx, dialog.tsx, dropdown-menu.tsx, table.tsx, tabs.tsx, toast.tsx, avatar.tsx, separator.tsx, skeleton.tsx, progress.tsx",
+    "Create harvest/frontend/components/layout/header.tsx (nav bar with logo, nav links, user menu, wallet connect button), sidebar.tsx (dashboard sidebar with nav items), footer.tsx",
+    "Create harvest/frontend/app/page.tsx - Landing page with: hero section (headline about compute sharing, CTA buttons), features grid (AI Inference, Rendering, Batch Jobs, etc.), how it works section (3 steps), stats section (live platform stats from /api/v1/stats), pricing section",
+    "Create harvest/frontend/app/login/page.tsx and harvest/frontend/app/register/page.tsx - Auth forms with email, password, username fields, error handling, redirect on success",
+    "Create harvest/frontend/app/dashboard/layout.tsx (authenticated layout with sidebar + header) and harvest/frontend/app/dashboard/page.tsx (main dashboard with stats cards: active nodes, running tasks, earnings, balance; recent activity feed; live node status via WebSocket)",
+    "Create harvest/frontend/app/dashboard/nodes/page.tsx - Node management: list of user's nodes with status indicators, register new node dialog (shows agent install command), node details (hardware, uptime, earnings), deactivate/remove node",
+    "Create harvest/frontend/app/dashboard/tasks/page.tsx - Task management: create task form (title, type dropdown, Docker image, command, resource requirements, timeout), task list with status badges (pending/running/completed/failed), task detail view with output/logs, cancel button",
+    "Create harvest/frontend/app/dashboard/billing/page.tsx - Billing: wallet balance card, connect Solana wallet button, deposit flow (send SOL to platform address), withdrawal form, transaction history table with filters",
+    "Create harvest/frontend/app/dashboard/settings/page.tsx - Settings: profile form (username, email), change password, notification preferences, API key management, danger zone (delete account)",
+    "Create harvest/frontend/app/admin/page.tsx - Admin panel: platform stats overview, all nodes table with search/filter, all users table, system health indicators",
+    "Create harvest/frontend/components/dashboard/stats-cards.tsx, activity-feed.tsx, node-status-list.tsx",
+    "Create harvest/frontend/components/nodes/node-card.tsx, register-node-dialog.tsx, node-details.tsx",
+    "Create harvest/frontend/components/tasks/create-task-form.tsx, task-list.tsx, task-detail.tsx, task-status-badge.tsx",
+    "Create harvest/frontend/components/payments/wallet-card.tsx, deposit-dialog.tsx, withdraw-form.tsx, transaction-table.tsx",
+    "Create harvest/frontend/public/logo.svg (simple geometric logo for SOL Harvest)"
+  ],
+  "acceptance_criteria": [
+    "Next.js project builds successfully (pnpm build)",
+    "All pages are accessible via App Router",
+    "API client has typed methods for all endpoints",
+    "WebSocket hook handles connection lifecycle",
+    "Components use consistent Shadcn UI patterns with Tailwind"
+  ],
+  "verification": [
+    "cd /projects/sandbox/solharvest/harvest/frontend && pnpm install && pnpm build"
+  ],
+  "blocked_reason": null,
+  "findings": "Build succeeds cleanly with Next.js 14.2.15. All 12 pages compile and generate as static content. Used pnpm for package management. Minor peer dependency warning for ws/utf-8-validate which does not affect functionality. @solana/web3.js v1.98.4 installed. Zustand v5 used for auth state management."
+}

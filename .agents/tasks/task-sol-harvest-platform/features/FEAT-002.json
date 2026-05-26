@@ -1,0 +1,42 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Implement the coordinator's API layer: auth service (JWT + bcrypt), all Pydantic schemas, API dependencies (auth middleware), and all REST endpoints (auth, nodes, tasks, payments, admin, stats). Also implement the WebSocket manager with connection handling, heartbeat processing, and message types.",
+  "status": "completed",
+  "steps": [
+    "Create harvest/coordinator/app/services/__init__.py and harvest/coordinator/app/services/auth_service.py with password hashing (bcrypt via passlib), JWT token creation (access + refresh), token decoding, and token validation",
+    "Create harvest/coordinator/app/schemas/__init__.py, user.py (UserCreate, UserLogin, UserResponse, TokenResponse), node.py (NodeRegister, NodeResponse, NodeUpdate), task.py (TaskCreate, TaskResponse, TaskStatus), payment.py (DepositRequest, WithdrawRequest, TransactionResponse)",
+    "Create harvest/coordinator/app/api/__init__.py, harvest/coordinator/app/api/deps.py with HTTPBearer auth dependency, get_current_user (decode JWT, query DB), require_admin dependency",
+    "Create harvest/coordinator/app/api/auth.py with POST /register (create user, return tokens, 409 on conflict), POST /login (verify credentials, return tokens, 401 on invalid), POST /refresh (validate refresh token, return new access token)",
+    "Create harvest/coordinator/app/api/nodes.py with GET / (list user nodes), POST /register (register new node with hardware info), GET /available (list online nodes for consumers), PUT /{id} (update node settings)",
+    "Create harvest/coordinator/app/api/tasks.py with POST /create (create task, estimate cost), GET / (list user tasks with pagination), GET /{id} (task details + output), POST /{id}/cancel (cancel pending/running task)",
+    "Create harvest/coordinator/app/api/payments.py with GET /wallet/balance, POST /wallet/deposit (record SOL deposit after on-chain tx), POST /wallet/withdraw (initiate withdrawal), GET /transactions/ (transaction history)",
+    "Create harvest/coordinator/app/api/admin.py with GET /admin/nodes (all nodes), GET /admin/users (all users) - both requiring admin auth",
+    "Create harvest/coordinator/app/api/router.py that aggregates all sub-routers with proper prefixes and tags, plus GET /stats (public platform stats)",
+    "Create harvest/coordinator/app/websocket/__init__.py, types.py (message type enums and Pydantic models for WS messages), auth_ws.py (WebSocket auth via token query param)",
+    "Create harvest/coordinator/app/websocket/manager.py with WebSocketManager class: connect/disconnect nodes, broadcast, send to specific node, track active connections, heartbeat processing, cleanup task for stale connections",
+    "Create harvest/coordinator/app/websocket/handlers.py with message dispatch: handle node_register, heartbeat, task_complete, task_log, benchmark_result, node_shutdown messages",
+    "Create harvest/coordinator/app/services/node_service.py with node registration, status updates, heartbeat processing, stale node cleanup",
+    "Create harvest/coordinator/app/services/task_service.py with task creation, node matching (by reliability score, available resources, price), task dispatching via WebSocket, task completion handling with cost calculation",
+    "Create harvest/coordinator/app/services/payment_service.py with deposit recording, withdrawal processing, escrow logic, platform fee calculation, payout execution (using solders for Solana transactions)",
+    "Create harvest/coordinator/app/services/rating_service.py with reputation scoring based on task completion rate, uptime, and reliability",
+    "Create harvest/coordinator/app/services/health_service.py with node health checks and monitoring",
+    "Create harvest/coordinator/app/utils/__init__.py, crypto.py (SOL address validation, keypair utilities using solders and base58), logging_setup.py (structlog configuration), rate_limit.py (rate limiting helpers)",
+    "Create harvest/coordinator/app/workers/__init__.py, task_worker.py (background task processing), heartbeat_checker.py (periodic dead node cleanup), payout_worker.py (automated SOL payouts)"
+  ],
+  "acceptance_criteria": [
+    "All API endpoints are importable and registered on the FastAPI app",
+    "Auth flow works: register returns tokens, login validates credentials, refresh returns new token",
+    "WebSocket manager can track connections and dispatch messages",
+    "All Pydantic schemas validate correctly",
+    "Service layer functions have proper async signatures and type hints"
+  ],
+  "verification": [
+    "cd /projects/sandbox/solharvest/harvest/coordinator && python -c 'from app.main import app; from app.api.router import router; print(f\"Routes: {len(app.routes)}\")'",
+    "cd /projects/sandbox/solharvest/harvest/coordinator && python -c 'from app.services.auth_service import hash_password, verify_password, create_access_token; h = hash_password(\"test\"); assert verify_password(\"test\", h)'",
+    "cd /projects/sandbox/solharvest/harvest/coordinator && python -c 'from app.websocket.manager import ws_manager; from app.websocket.types import WSMessageType'",
+    "cd /projects/sandbox/solharvest/harvest/coordinator && python -c 'from app.schemas.user import UserCreate, UserResponse; from app.schemas.task import TaskCreate, TaskResponse'"
+  ],
+  "blocked_reason": null,
+  "findings": "Used bcrypt directly instead of passlib CryptContext due to compatibility issue between passlib 1.7.4 and bcrypt 5.x. Added email-validator via pydantic[email] in requirements.txt since EmailStr requires it. All 28 routes registered on the FastAPI app. Python 3.9 compatibility maintained with typing.Optional and typing.List syntax."
+}
